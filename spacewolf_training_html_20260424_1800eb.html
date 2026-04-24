@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SPACEWOLF | Домашний тренажёр</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            color: #eef2ff;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            max-width: 580px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(18, 25, 45, 0.65);
+            backdrop-filter: blur(2px);
+            border-radius: 3rem;
+            padding: 1.5rem 1.2rem 2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+            border: 1px solid rgba(90, 120, 200, 0.2);
+            transition: all 0.2s;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #f0f4ff, #9bb6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        h1 span {
+            font-size: 2rem;
+        }
+
+        .sub {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #8d9ad0;
+            margin-bottom: 1.8rem;
+            border-bottom: 1px dashed #2a3455;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 6px;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+            gap: 14px;
+            margin: 25px 0 10px;
+        }
+
+        .day-card {
+            background: #111a2b;
+            border-radius: 2rem;
+            padding: 14px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s ease;
+            font-weight: 600;
+            font-size: 1rem;
+            border: 1px solid #2a344a;
+            box-shadow: 0 6px 0 #04070e;
+        }
+
+        .day-card.active-day {
+            background: #2b3b6e;
+            border-color: #6c8eff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #0f1422;
+        }
+
+        .day-card.rest-day {
+            background: #1e1f2c;
+            color: #6f7a9e;
+            cursor: default;
+            box-shadow: none;
+            opacity: 0.7;
+            border-color: #2e324b;
+        }
+
+        .day-card:not(.rest-day):hover {
+            background: #1f2c48;
+            transform: translateY(-3px);
+        }
+
+        .emoji-day {
+            font-size: 1.7rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .screen {
+            transition: 0.2s;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .program-card {
+            background: #0c1222cc;
+            border-radius: 2rem;
+            padding: 1.2rem;
+            margin: 20px 0;
+            border-left: 4px solid #6c8eff;
+        }
+
+        .ex-list {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .ex-list li {
+            background: #101826;
+            margin: 10px 0;
+            padding: 12px 16px;
+            border-radius: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .time-badge {
+            background: #2a3b6e;
+            border-radius: 40px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            font-family: monospace;
+            margin-left: auto;
+        }
+
+        .btn {
+            background: #506ad4;
+            border: none;
+            font-weight: 700;
+            padding: 14px 24px;
+            border-radius: 3rem;
+            font-size: 1rem;
+            color: white;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.1s linear;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 6px 0 #2b3c7a;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #2b3c7a;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #5f75d9;
+            box-shadow: none;
+            margin-top: 10px;
+        }
+
+        /* специальная кнопка "выбор дня" - яркая, по центру */
+        .btn-choice-day {
+            background: #3c4e8a;
+            box-shadow: 0 6px 0 #232e52;
+            margin-top: 20px;
+            margin-bottom: 5px;
+        }
+
+        .workout-header {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 15px 0;
+            background: #03061766;
+            padding: 20px;
+            border-radius: 2rem;
+        }
+
+        .timer {
+            font-size: 4.5rem;
+            font-family: monospace;
+            letter-spacing: 5px;
+            background: #00000055;
+            padding: 20px;
+            border-radius: 60px;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 700;
+        }
+
+        .exercise-name {
+            font-size: 1.6rem;
+            text-align: center;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .desc-small {
+            text-align: center;
+            color: #9ca9e0;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .btn-done {
+            background: #2daf6e;
+            box-shadow: 0 6px 0 #1c6e44;
+        }
+
+        .btn-done:disabled {
+            background: #3e4a72;
+            box-shadow: none;
+            transform: none;
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .flex-btns {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 12px;
+            margin: 12px 0 0;
+        }
+
+        .action-row .btn {
+            margin-top: 0;
+            flex: 1;
+        }
+
+        .motivation-box {
+            background: #0f1733;
+            border-radius: 2rem;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+
+        .footer-links {
+            margin-top: 20px;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #5b6a9e;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+</head>
+<body>
+<div class="app-container" id="appRoot">
+    <h1>
+        <span>🐺</span> SPACEWOLF <span>💪</span>
+    </h1>
+    <div style="text-align: center; margin-bottom: 15px;">
+        <div class="sub">home training • пауза и контроль</div>
+    </div>
+
+    <!-- ЭКРАН 1: ВЫБОР ДНЯ -->
+    <div id="daySelectScreen" class="screen">
+        <div class="week-grid" id="weekGrid"></div>
+        <div class="footer-links">
+            ⚡ 15 минут • 3 упражнения • набираем массу <br>
+            🍗 +500 ккал и отдых в воскресенье
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: ОПИСАНИЕ ПРОГРАММЫ ПЕРЕД СТАРТОМ -->
+    <div id="descriptionScreen" class="screen hidden">
+        <div class="program-card">
+            <h3 id="descDayName" style="margin-bottom: 10px;">🏋️ Понедельник</h3>
+            <p style="opacity:0.9;">🔥 3 упражнения, каждое по 40 секунд. После сигнала "Сделал!"<br>
+            ⏱️ Работай в технике, не спеши.</p>
+            <ul class="ex-list" id="exercisesPreviewList"></ul>
+            <button id="startWorkoutBtn" class="btn">▶ НАЧАТЬ ТРЕНИРОВКУ</button>
+            <!-- Новая заметная кнопка выбора дня по центру, как "Начать тренировку" -->
+            <button id="backToDaysBtnDesc" class="btn btn-choice-day">📅 ВЫБОР ДНЯ</button>
+        </div>
+        <div class="footer-links">
+            🧘‍♂️ качество важнее скорости
+        </div>
+    </div>
+
+    <!-- ЭКРАН 3: АКТИВНАЯ ТРЕНИРОВКА (таймер + пауза/главная) -->
+    <div id="workoutScreen" class="screen hidden">
+        <div class="workout-header">
+            <div id="currentExName" class="exercise-name">Отжимания широкие</div>
+            <div id="currentExHint" class="desc-small">локти под 45°, грудь к полу</div>
+        </div>
+        <div class="timer" id="timerDisplay">00:40</div>
+        
+        <!-- Блок с кнопками управления -->
+        <div class="action-row">
+            <button id="pauseResumeBtn" class="btn" style="background:#3a4468; box-shadow:0 6px 0 #20263e;">⏸️ Пауза</button>
+            <button id="exitToMainBtn" class="btn" style="background:#8b3c4a; box-shadow:0 6px 0 #5e2c36;">🏠 На главную</button>
+        </div>
+        
+        <button id="doneButton" class="btn btn-done" disabled>✅ СДЕЛАЛ!</button>
+        <div class="progress-status" style="text-align: center; margin-top: 15px; font-size:0.9rem">
+            <span id="workoutProgress">Упражнение 1 из 3</span>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 4: ЗАВЕРШЕНИЕ (феерверк + мотивация) -->
+    <div id="completeScreen" class="screen hidden">
+        <div style="text-align: center; margin: 15px 0;">
+            <span style="font-size: 4rem;">🏆🎉✨</span>
+        </div>
+        <h2 style="text-align:center">Тренировка завершена!</h2>
+        <div id="motivationQuote" class="motivation-box">
+            «Сила внутри тебя, SPACEWOLF»
+        </div>
+        <div class="flex-btns">
+            <button id="repeatSameDayBtn" class="btn" style="background:#384e8a;">🔄 Повторить этот день</button>
+            <button id="homeFromCompleteBtn" class="btn-outline">📅 К выбору дня</button>
+        </div>
+        <div class="footer-links">
+            🔁 Для набора массы делай 3-4 круга, но в нашем тренажёре один круг. Повтори день дважды!
+        </div>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // ПРОГРАММЫ ТРЕНИРОВОК (А - силовые, Б - статика/пресс)
+    // --------------------------------------------------------------
+    const EXERCISES_A = [
+        { name: "🏋️‍♂️ Отжимания широкие", hint: "руки шире плеч, локти 45° | грудь к полу", durationSec: 40 },
+        { name: "🦵 Обратные скручивания", hint: "лежа, подъем таза вверх, пресс напряжен", durationSec: 40 },
+        { name: "⚡ Приседания с выпрыгиванием", hint: "глубоко, взрыв вверх | ноги работают", durationSec: 40 }
+    ];
+
+    const EXERCISES_B = [
+        { name: "💪 Отжимания узкие", hint: "ладони под грудью, трицепс", durationSec: 40 },
+        { name: "📐 Планка + подъем ног", hint: "планка, поочередно поднимай ногу, держи корпус", durationSec: 40 },
+        { name: "🚴 Велосипед", hint: "локоть к колену, пресс жжет 🔥", durationSec: 40 }
+    ];
+
+    const dayShort = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"];
+
+    function getExercisesForDay(dayShortName) {
+        if (dayShortName === "ВС") return null;
+        const isA = (dayShortName === "ПН" || dayShortName === "СР" || dayShortName === "ПТ");
+        return isA ? [...EXERCISES_A] : [...EXERCISES_B];
+    }
+
+    // мотивирующие фразы
+    const motivationalQuotes = [
+        "🐺 Ты — космический волк! Продолжай в том же духе!",
+        "🚀 Ещё один шаг к массе! 55 кг — не предел, цель 65!",
+        "💥 Качество движений > количества. Ты красавчик!",
+        "🌟 Помни: мышцы растут на кухне + дисциплина.",
+        "🍗 Протеин ждёт тебя! Твоё тело благодарит.",
+        "⚡ SPACEWOLF не сдаётся! Лучше, чем вчера!",
+        "🔥 Масса придёт, если кушать и спать. Ты на верном пути.",
+        "🏆 Завтра снова в бой! Отдыхай с пользой.",
+        "💪 Отжимания и пресс — твои друзья. Классная работа!",
+        "✨ Твой прогресс неизбежен. Верь в себя!"
+    ];
+
+    // --- Глобальное состояние ---
+    let currentDay = null;               // "ПН" "ВТ" ...
+    let currentExercises = [];
+    let currentExerciseIndex = 0;
+    let timerInterval = null;
+    let timerActive = false;
+    let isPaused = false;                // флаг паузы
+    let currentTimerSeconds = 0;
+
+    // DOM элементы
+    const daySelectScreen = document.getElementById('daySelectScreen');
+    const descriptionScreen = document.getElementById('descriptionScreen');
+    const workoutScreen = document.getElementById('workoutScreen');
+    const completeScreen = document.getElementById('completeScreen');
+
+    const weekGrid = document.getElementById('weekGrid');
+    const backToDaysBtnDesc = document.getElementById('backToDaysBtnDesc');
+    const startWorkoutBtn = document.getElementById('startWorkoutBtn');
+    const exercisesPreviewList = document.getElementById('exercisesPreviewList');
+    const descDayName = document.getElementById('descDayName');
+    const pauseResumeBtn = document.getElementById('pauseResumeBtn');
+    const exitToMainBtn = document.getElementById('exitToMainBtn');
+    const doneButton = document.getElementById('doneButton');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const currentExName = document.getElementById('currentExName');
+    const currentExHint = document.getElementById('currentExHint');
+    const workoutProgressSpan = document.getElementById('workoutProgress');
+    const repeatSameDayBtn = document.getElementById('repeatSameDayBtn');
+    const homeFromCompleteBtn = document.getElementById('homeFromCompleteBtn');
+    const motivationQuoteDiv = document.getElementById('motivationQuote');
+
+    // ---- Вспомогательные функции ----
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        timerActive = false;
+        isPaused = false;
+        if (pauseResumeBtn) pauseResumeBtn.innerHTML = "⏸️ Пауза";
+    }
+
+    // Полный сброс тренировки (выход на главную)
+    function fullExitToMain() {
+        stopTimer();
+        timerActive = false;
+        isPaused = false;
+        currentExercises = [];
+        currentExerciseIndex = 0;
+        // скрываем все рабочие экраны
+        workoutScreen.classList.add('hidden');
+        descriptionScreen.classList.add('hidden');
+        completeScreen.classList.add('hidden');
+        daySelectScreen.classList.remove('hidden');
+        // сброс состояния кнопки "Сделал!"
+        if (doneButton) doneButton.disabled = true;
+    }
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(currentTimerSeconds / 60);
+        const secs = currentTimerSeconds % 60;
+        timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        if (currentTimerSeconds <= 0 && timerActive && !isPaused) {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            timerActive = false;
+            doneButton.disabled = false;
+        }
+    }
+
+    function startTimerForCurrentExercise() {
+        if (!currentExercises.length) return;
+        const ex = currentExercises[currentExerciseIndex];
+        currentTimerSeconds = ex.durationSec;
+        updateTimerDisplay();
+        doneButton.disabled = true;
+        if (timerInterval) clearInterval(timerInterval);
+        timerActive = true;
+        isPaused = false;
+        if (pauseResumeBtn) pauseResumeBtn.innerHTML = "⏸️ Пауза";
+        timerInterval = setInterval(() => {
+            if (!timerActive) return;
+            if (isPaused) return;
+            
+            if (currentTimerSeconds > 0) {
+                currentTimerSeconds--;
+                updateTimerDisplay();
+            }
+            if (currentTimerSeconds <= 0) {
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = null;
+                timerActive = false;
+                isPaused = false;
+                doneButton.disabled = false;
+                if (pauseResumeBtn) pauseResumeBtn.innerHTML = "⏸️ Пауза";
+            }
+        }, 1000);
+    }
+
+    function togglePause() {
+        if (!timerActive) {
+            return;
+        }
+        if (isPaused) {
+            isPaused = false;
+            pauseResumeBtn.innerHTML = "⏸️ Пауза";
+        } else {
+            isPaused = true;
+            pauseResumeBtn.innerHTML = "▶️ Продолжить";
+        }
+    }
+
+    function loadNextExercise() {
+        stopTimer();
+        if (currentExerciseIndex + 1 < currentExercises.length) {
+            currentExerciseIndex++;
+            const nextEx = currentExercises[currentExerciseIndex];
+            currentExName.textContent = nextEx.name;
+            currentExHint.textContent = nextEx.hint;
+            workoutProgressSpan.textContent = `Упражнение ${currentExerciseIndex+1} из ${currentExercises.length}`;
+            startTimerForCurrentExercise();
+        } else {
+            finishWorkoutAndShowComplete();
+        }
+    }
+
+    function finishWorkoutAndShowComplete() {
+        stopTimer();
+        workoutScreen.classList.add('hidden');
+        const randomIndex = Math.floor(Math.random() * motivationalQuotes.length);
+        motivationQuoteDiv.innerHTML = `✨ “${motivationalQuotes[randomIndex]}” ✨`;
+        completeScreen.classList.remove('hidden');
+        canvasConfetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, startVelocity: 15, colors: ['#5f7ef2', '#f2c94c', '#eb5757'] });
+        canvasConfetti({ particleCount: 80, spread: 100, origin: { y: 0.3, x: 0.2 }, startVelocity: 20 });
+        canvasConfetti({ particleCount: 80, spread: 100, origin: { y: 0.5, x: 0.8 }, startVelocity: 18 });
+        setTimeout(() => {
+            canvasConfetti({ particleCount: 300, spread: 60, origin: { y: 0.7 } });
+        }, 200);
+    }
+
+    function startWorkout() {
+        if (!currentExercises || currentExercises.length === 0) return;
+        currentExerciseIndex = 0;
+        const firstEx = currentExercises[0];
+        currentExName.textContent = firstEx.name;
+        currentExHint.textContent = firstEx.hint;
+        workoutProgressSpan.textContent = `Упражнение 1 из ${currentExercises.length}`;
+        descriptionScreen.classList.add('hidden');
+        workoutScreen.classList.remove('hidden');
+        startTimerForCurrentExercise();
+    }
+
+    function showDescriptionForDay(dayShortName) {
+        if (dayShortName === "ВС") return;
+        currentDay = dayShortName;
+        const exercises = getExercisesForDay(dayShortName);
+        if (!exercises) return;
+        currentExercises = exercises.map(ex => ({ ...ex }));
+        let dayLong = "";
+        switch(dayShortName) {
+            case "ПН": dayLong = "Понедельник (силовой А)"; break;
+            case "ВТ": dayLong = "Вторник (статика Б)"; break;
+            case "СР": dayLong = "Среда (силовой А)"; break;
+            case "ЧТ": dayLong = "Четверг (статика Б)"; break;
+            case "ПТ": dayLong = "Пятница (силовой А)"; break;
+            case "СБ": dayLong = "Суббота (статика Б)"; break;
+            default: dayLong = dayShortName;
+        }
+        descDayName.innerHTML = `📅 ${dayLong} · 3 упражнения`;
+        exercisesPreviewList.innerHTML = "";
+        currentExercises.forEach(ex => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <span style="font-size:1.4rem;">🏋️</span>
+                <span style="flex:1">${ex.name}</span>
+                <span class="time-badge">⏱️ ${ex.durationSec} сек</span>
+            `;
+            exercisesPreviewList.appendChild(li);
+        });
+        daySelectScreen.classList.add('hidden');
+        descriptionScreen.classList.remove('hidden');
+        stopTimer();
+    }
+
+    function repeatCurrentDay() {
+        if (!currentDay) return;
+        stopTimer();
+        workoutScreen.classList.add('hidden');
+        completeScreen.classList.add('hidden');
+        showDescriptionForDay(currentDay);
+    }
+
+    function buildWeekGrid() {
+        weekGrid.innerHTML = "";
+        for (let i = 0; i < dayShort.length; i++) {
+            const short = dayShort[i];
+            const isSunday = (short === "ВС");
+            const dayCard = document.createElement('div');
+            dayCard.classList.add('day-card');
+            if (isSunday) {
+                dayCard.classList.add('rest-day');
+                dayCard.innerHTML = `
+                    <div class="emoji-day">😴🛌</div>
+                    <div>ВС</div>
+                    <div style="font-size:0.7rem;">выходной</div>
+                `;
+                dayCard.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const toastMsg = document.createElement('div');
+                    toastMsg.innerText = "🔔 Воскресенье — отдых! Восстанавливай силы 🔔";
+                    toastMsg.style.position = "fixed"; toastMsg.style.bottom = "20px"; toastMsg.style.left = "20px";
+                    toastMsg.style.background = "#2a2f4b"; toastMsg.style.padding = "10px 18px"; toastMsg.style.borderRadius = "40px";
+                    toastMsg.style.zIndex = "999"; toastMsg.style.fontSize = "0.8rem";
+                    document.body.appendChild(toastMsg);
+                    setTimeout(() => toastMsg.remove(), 1800);
+                });
+            } else {
+                const dayEmoji = (short === "ПН" || short === "СР" || short === "ПТ") ? "💪" : "🧘";
+                dayCard.innerHTML = `
+                    <div class="emoji-day">${dayEmoji}</div>
+                    <div>${short}</div>
+                    <div style="font-size:0.65rem; opacity:0.8;">тренировка</div>
+                `;
+                dayCard.addEventListener('click', () => {
+                    showDescriptionForDay(short);
+                });
+            }
+            weekGrid.appendChild(dayCard);
+        }
+    }
+
+    function bindButtons() {
+        backToDaysBtnDesc.addEventListener('click', () => fullExitToMain());
+        startWorkoutBtn.addEventListener('click', () => startWorkout());
+        if (pauseResumeBtn) {
+            pauseResumeBtn.addEventListener('click', () => togglePause());
+        }
+        if (exitToMainBtn) {
+            exitToMainBtn.addEventListener('click', () => fullExitToMain());
+        }
+        doneButton.addEventListener('click', () => {
+            if (doneButton.disabled) return;
+            stopTimer();
+            loadNextExercise();
+        });
+        repeatSameDayBtn.addEventListener('click', () => {
+            repeatCurrentDay();
+        });
+        homeFromCompleteBtn.addEventListener('click', () => {
+            fullExitToMain();
+        });
+    }
+
+    window.addEventListener('beforeunload', () => {
+        if (timerInterval) clearInterval(timerInterval);
+    });
+
+    function init() {
+        buildWeekGrid();
+        bindButtons();
+    }
+    init();
+</script>
+</body>
+</html>
